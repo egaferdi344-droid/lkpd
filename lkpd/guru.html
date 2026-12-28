@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Operator &amp; Guru — LKPD Aritmatika Sosial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen">
+
+  <!-- ==================== LOGIN OPERATOR ==================== -->
+  <section id="view-login" class="min-h-screen flex items-center justify-center p-4 fade-in">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 p-7 text-white">
+        <span class="inline-block text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/30 px-3 py-1 rounded-full mb-3">
+          Panel Kendali Guru / Operator
+        </span>
+        <h1 class="text-2xl font-extrabold">LKPD Aritmatika Sosial</h1>
+        <p class="text-slate-300 text-xs mt-1">Masuk untuk mengelola rekap nilai kelas, kunci 5 soal kontekstual, dan pengaturan sesi.</p>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="p-7 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">PIN Akses Operator</label>
+          <input id="login-pin" type="password" maxlength="10" required placeholder="Masukkan PIN (Default: 1234)"
+            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-lg font-bold tracking-widest outline-none focus:border-slate-800" />
+          <p id="login-error" class="hidden text-xs text-rose-600 font-semibold mt-1.5">PIN tidak sesuai. Coba lagi (default: 1234).</p>
+        </div>
+
+        <button type="submit"
+          class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm py-3 rounded-xl shadow transition">
+          Masuk ke Dashboard Operator →
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== DASHBOARD OPERATOR ==================== -->
+  <section id="view-dashboard" class="hidden pb-16 fade-in">
+    <!-- Topbar -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md no-print">
+      <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="h-10 w-10 rounded-xl bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center text-sm">OP</div>
+          <div>
+            <h1 class="font-extrabold text-sm sm:text-base leading-tight">Dashboard Operator LKPD Aritmatika Sosial</h1>
+            <p id="header-meta" class="text-xs text-slate-400">Matematika SMP Kelas VII • 5 Soal Kontekstual (Mudah s.d. HOTS)</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="logoutOperator()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg font-semibold">
+            🔒 Kunci Layar
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="max-w-6xl mx-auto px-4 flex gap-2 border-t border-slate-800 overflow-x-auto">
+        <button onclick="switchTab('rekap')" id="tab-btn-rekap" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-amber-400 text-amber-400 whitespace-nowrap">
+          📊 Rekap Nilai &amp; Impor Hasil
+        </button>
+        <button onclick="switchTab('kunci')" id="tab-btn-kunci" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap">
+          🔑 Kunci Jawaban &amp; Rubrik (5 Soal)
+        </button>
+        <button onclick="switchTab('config')" id="tab-btn-config" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap">
+          ⚙️ Pengaturan Sesi LKPD
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 pt-6">
+      <!-- TAB 1: REKAP NILAI -->
+      <div id="tab-rekap" class="space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500">Total Siswa Masuk</div>
+            <div id="stat-total" class="text-2xl font-extrabold text-slate-800 mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500">Rata-Rata Skor Kelas</div>
+            <div id="stat-avg" class="text-2xl font-extrabold text-indigo-600 mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500">Skor Tertinggi</div>
+            <div id="stat-max" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500">Tuntas (KKTP ≥ 75)</div>
+            <div id="stat-pass" class="text-2xl font-extrabold text-amber-600 mt-1">0%</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="cursor-pointer inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow transition">
+              <span>📂 Impor File Hasil Siswa (.json)</span>
+              <input type="file" id="import-json-input" accept=".json" multiple class="hidden" onchange="handleImportFiles(event)" />
+            </label>
+            <button onclick="loadSampleData()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-2.5 rounded-xl">
+              + Muat Data Simulasi
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-kelas" onchange="renderTable()" class="text-xs font-semibold border border-slate-300 rounded-xl px-3 py-2 bg-white">
+              <option value="ALL">Semua Kelas</option>
+              <option value="VII-A">VII-A</option>
+              <option value="VII-B">VII-B</option>
+              <option value="VII-C">VII-C</option>
+              <option value="VII-D">VII-D</option>
+              <option value="VII-E">VII-E</option>
+            </select>
+            <button onclick="exportCsv()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2.5 rounded-xl">
+              ⬇ Ekspor CSV / Excel
+            </button>
+            <button onclick="window.print()" class="text-xs bg-slate-800 hover:bg-slate-900 text-white font-bold px-3.5 py-2.5 rounded-xl">
+              🖨 Cetak Rekap
+            </button>
+            <button onclick="clearAllSubmissions()" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold px-3 py-2.5 rounded-xl">
+              🗑 Reset Data
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px] tracking-wider">
+                  <th class="p-3.5">No</th>
+                  <th class="p-3.5">Nama Siswa</th>
+                  <th class="p-3.5">Kelas</th>
+                  <th class="p-3.5">Absen</th>
+                  <th class="p-3.5">Soal Tuntas</th>
+                  <th class="p-3.5">Progres</th>
+                  <th class="p-3.5">Skor Akhir</th>
+                  <th class="p-3.5">Status</th>
+                  <th class="p-3.5 no-print">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="rekap-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="detail-box" class="hidden bg-white rounded-2xl border border-indigo-200 p-5 shadow-md space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 id="detail-title" class="font-extrabold text-sm text-indigo-900">Detail Pengerjaan &amp; Refleksi Siswa</h3>
+            <button onclick="document.getElementById('detail-box').classList.add('hidden')" class="text-xs text-slate-500 hover:text-slate-800 font-bold">✕ Tutup</button>
+          </div>
+          <p id="detail-body" class="text-xs sm:text-sm text-slate-700 whitespace-pre-line"></p>
+        </div>
+      </div>
+
+      <!-- TAB 2: KUNCI JAWABAN & RUBRIK (5 SOAL) -->
+      <div id="tab-kunci" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+          <div class="border-b border-slate-200 pb-3">
+            <h2 class="text-lg font-extrabold text-slate-800">Kunci Jawaban &amp; Rubrik Penskoran (5 Soal Kontekstual — 20 Poin/Soal)</h2>
+            <p class="text-xs text-slate-500 mt-1">Total skor maksimum <strong>100 poin</strong> ($5 \times 20\text{ poin}$). Penilaian proses juga mempertimbangkan langkah penyelesaian dan ketepatan satuan.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-1.5">
+              <div class="font-extrabold text-emerald-700">Soal 1 (Mudah — 20 Poin) • Belanja Buah</div>
+              <p>• $\text{Total Harga} = 3,5 \times \text{Rp22.000} = \mathbf{Rp77.000}$</p>
+              <p>• $\text{Kembalian} = \text{Rp100.000} - \text{Rp77.000} = \mathbf{Rp23.000}$</p>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-1.5">
+              <div class="font-extrabold text-cyan-700">Soal 2 (Mudah–Menengah — 20 Poin) • Uang Saku</div>
+              <p>• $\text{Total Belanja} = (2 \times \text{Rp12.500}) + \text{Rp8.000} = \mathbf{Rp33.000}$</p>
+              <p>• $\text{Sisa Uang} = \text{Rp50.000} - \text{Rp33.000} = \mathbf{Rp17.000}$</p>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-1.5">
+              <div class="font-extrabold text-indigo-700">Soal 3 (Menengah — 20 Poin) • Pengadaan Koperasi</div>
+              <p>• $\text{Jumlah Pensil} = 25 \times 12 = \mathbf{300\text{ buah}}$</p>
+              <p>• $\text{Total Pembelian} = 300 \times \text{Rp1.500} = \mathbf{Rp450.000}$</p>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-1.5">
+              <div class="font-extrabold text-purple-700">Soal 4 (Menengah–HOTS — 20 Poin) • Kantin &amp; Selisih Bahan</div>
+              <p>• $\text{Pendapatan} = (5 \times 8.000) + (3 \times 4.000) + (3 \times 3.000) = \mathbf{Rp61.000}$</p>
+              <p>• $\text{Selisih Nasi} = 5 \times (\text{Rp8.000} - \text{Rp5.000}) = \mathbf{Rp15.000}$</p>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-1.5 md:col-span-2">
+              <div class="font-extrabold text-rose-700">Soal 5 (HOTS — 20 Poin) • Keputusan Belanja Rasional &amp; Rata-Rata Kantin</div>
+              <p>• $\text{Biaya Pasar} = (5 \times \text{Rp13.000}) + \text{Rp5.000} = \text{Rp70.000}$; $\text{Biaya Minimarket} = 5 \times \text{Rp14.500} = \text{Rp72.500}$ $\rightarrow$ Selisih = $\mathbf{Rp2.500}$ (pasar lebih murah).</p>
+              <p>• $\text{Rata-Rata Pendapatan 3 Hari} = \frac{\text{Rp84.000} + \text{Rp96.000} + \text{Rp90.000}}{3} = \frac{\text{Rp270.000}}{3} = \mathbf{Rp90.000\text{/hari}}$.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: PENGATURAN SESI -->
+      <div id="tab-config" class="hidden">
+        <form onsubmit="saveConfig(event)" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm max-w-2xl space-y-4">
+          <h2 class="text-lg font-extrabold text-slate-800">Pengaturan Identitas Sekolah &amp; Sesi LKPD</h2>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nama Sekolah</label>
+            <input id="cfg-sekolah" type="text" placeholder="Contoh: SMP Negeri 1 Nusantara"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nama Guru Pengampu</label>
+            <input id="cfg-guru" type="text" placeholder="Contoh: Budi Santoso, S.Pd."
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Ubah PIN Operator</label>
+            <input id="cfg-pin" type="text" maxlength="10" placeholder="Default: 1234"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <div>
+              <div class="text-sm font-bold text-slate-700">Status Akses LKPD Siswa (Perangkat Lokal)</div>
+              <div class="text-xs text-slate-500">Jika dimatikan, halaman identitas siswa akan terkunci.</div>
+            </div>
+            <input id="cfg-open" type="checkbox" checked class="h-5 w-5 accent-indigo-600" />
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <div>
+              <div class="text-sm font-bold text-slate-700">Aktifkan Tombol Petunjuk (Scaffolding)</div>
+              <div class="text-xs text-slate-500">Menampilkan petunjuk pada tiap soal kontekstual siswa.</div>
+            </div>
+            <input id="cfg-hints" type="checkbox" checked class="h-5 w-5 accent-indigo-600" />
+          </div>
+          <div class="pt-3 flex items-center gap-3">
+            <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl">
+              Simpan Pengaturan
+            </button>
+            <span id="cfg-saved-msg" class="hidden text-xs font-bold text-emerald-700">✔ Pengaturan tersimpan!</span>
+          </div>
+        </form>
+      </div>
+    </main>
+  </section>
+
+  <script>
+    const KEY_CONFIG = 'lkpd_aritmatika_config_v2';
+    const KEY_SUBMISSIONS = 'lkpd_aritmatika_submissions_v2';
+
+    let config = {
+      sekolah: 'SMP Negeri Nusantara',
+      guru: '',
+      pin: '1234',
+      sessionOpen: true,
+      allowHints: true
+    };
+
+    function loadConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY_CONFIG));
+        if (saved) config = { ...config, ...saved };
+      } catch (e) {}
+      document.getElementById('cfg-sekolah').value = config.sekolah;
+      document.getElementById('cfg-guru').value = config.guru;
+      document.getElementById('cfg-pin').value = config.pin;
+      document.getElementById('cfg-open').checked = config.sessionOpen;
+      document.getElementById('cfg-hints').checked = config.allowHints;
+      document.getElementById('header-meta').textContent = `${config.sekolah}${config.guru ? ' • ' + config.guru : ''} • 5 Soal Kontekstual`;
+    }
+
+    function saveConfig(e) {
+      e.preventDefault();
+      config.sekolah = document.getElementById('cfg-sekolah').value.trim() || 'SMP Negeri Nusantara';
+      config.guru = document.getElementById('cfg-guru').value.trim();
+      config.pin = document.getElementById('cfg-pin').value.trim() || '1234';
+      config.sessionOpen = document.getElementById('cfg-open').checked;
+      config.allowHints = document.getElementById('cfg-hints').checked;
+      localStorage.setItem(KEY_CONFIG, JSON.stringify(config));
+      loadConfig();
+      const msg = document.getElementById('cfg-saved-msg');
+      msg.classList.remove('hidden');
+      setTimeout(() => msg.classList.add('hidden'), 3000);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const entered = document.getElementById('login-pin').value.trim();
+      if (entered === config.pin) {
+        document.getElementById('login-error').classList.add('hidden');
+        document.getElementById('view-login').classList.add('hidden');
+        document.getElementById('view-dashboard').classList.remove('hidden');
+        renderTable();
+      } else {
+        document.getElementById('login-error').classList.remove('hidden');
+      }
+    }
+
+    function logoutOperator() {
+      document.getElementById('login-pin').value = '';
+      document.getElementById('view-dashboard').classList.add('hidden');
+      document.getElementById('view-login').classList.remove('hidden');
+    }
+
+    function switchTab(name) {
+      ['rekap', 'kunci', 'config'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+        const btn = document.getElementById('tab-btn-' + t);
+        if (t === name) {
+          btn.classList.add('border-amber-400', 'text-amber-400');
+          btn.classList.remove('border-transparent', 'text-slate-400');
+        } else {
+          btn.classList.remove('border-amber-400', 'text-amber-400');
+          btn.classList.add('border-transparent', 'text-slate-400');
+        }
+      });
+    }
+
+    function getSubmissions() {
+      try {
+        return JSON.parse(localStorage.getItem(KEY_SUBMISSIONS) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveSubmissions(list) {
+      localStorage.setItem(KEY_SUBMISSIONS, JSON.stringify(list));
+      renderTable();
+    }
+
+    function handleImportFiles(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const list = getSubmissions();
+      let processed = 0;
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const obj = JSON.parse(ev.target.result);
+            if (obj && obj.nama && obj.skor !== undefined) {
+              const id = obj.id || `${obj.kelas}-${obj.absen}-${obj.nama}`.toLowerCase().replace(/\s+/g, '_');
+              obj.id = id;
+              const idx = list.findIndex(x => x.id === id);
+              if (idx >= 0) list[idx] = obj;
+              else list.push(obj);
+            }
+          } catch (err) {}
+          processed++;
+          if (processed === files.length) {
+            saveSubmissions(list);
+            e.target.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    function loadSampleData() {
+      const samples = [
+        { id: 'vii-a-1-anisa', nama: 'Anisa Putri Maharani', kelas: 'VII-A', absen: 1, kelompok: 'Kelompok 1', sesi: 'ARIT-7A', skor: 100, soalTuntas: '5/5', progres: '5/5', refleksi: 'Sudah paham menghitung harga total, kembalian, dan membandingkan biaya pasar vs minimarket.', waktu: '15/12/2026 08:20' },
+        { id: 'vii-a-5-bagas', nama: 'Bagas Pratama', kelas: 'VII-A', absen: 5, kelompok: 'Kelompok 2', sesi: 'ARIT-7A', skor: 80, soalTuntas: '4/5', progres: '5/5', refleksi: 'Perlu lebih teliti saat menjumlahkan pendapatan 3 hari untuk mencari rata-rata.', waktu: '15/12/2026 08:25' },
+        { id: 'vii-b-3-citra', nama: 'Citra Dewi Lestari', kelas: 'VII-B', absen: 3, kelompok: 'Kelompok 1', sesi: 'ARIT-7B', skor: 80, soalTuntas: '4/5', progres: '5/5', refleksi: 'Soal kotak pensil dan selisih biaya bahan nasi cukup jelas setelah dibantu petunjuk.', waktu: '15/12/2026 09:10' },
+        { id: 'vii-b-11-dimas', nama: 'Dimas Arya Saputra', kelas: 'VII-B', absen: 11, kelompok: 'Kelompok 3', sesi: 'ARIT-7B', skor: 60, soalTuntas: '3/5', progres: '5/5', refleksi: 'Masih perlu berlatih membedakan selisih biaya transportasi dengan harga satuan.', waktu: '15/12/2026 09:14' }
+      ];
+      const list = getSubmissions();
+      samples.forEach(s => {
+        const idx = list.findIndex(x => x.id === s.id);
+        if (idx >= 0) list[idx] = s;
+        else list.push(s);
+      });
+      saveSubmissions(list);
+    }
+
+    function clearAllSubmissions() {
+      if (confirm('Hapus seluruh data rekap nilai siswa di dashboard ini?')) {
+        saveSubmissions([]);
+      }
+    }
+
+    function renderTable() {
+      const filter = document.getElementById('filter-kelas').value;
+      let list = getSubmissions();
+      if (filter !== 'ALL') list = list.filter(x => x.kelas === filter);
+      list.sort((a, b) => (a.kelas || '').localeCompare(b.kelas || '') || (a.absen - b.absen));
+
+      const total = list.length;
+      const avg = total ? Math.round(list.reduce((acc, x) => acc + Number(x.skor || 0), 0) / total) : 0;
+      const max = total ? Math.max(...list.map(x => Number(x.skor || 0))) : 0;
+      const passed = total ? Math.round((list.filter(x => Number(x.skor || 0) >= 75).length / total) * 100) : 0;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-avg').textContent = avg;
+      document.getElementById('stat-max').textContent = max;
+      document.getElementById('stat-pass').textContent = passed + '%';
+
+      const tbody = document.getElementById('rekap-tbody');
+      if (!total) {
+        tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-slate-400 text-xs">Belum ada data hasil siswa. Klik <strong>Impor File Hasil Siswa (.json)</strong> atau <strong>Muat Data Simulasi</strong>.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((row, idx) => {
+        const tuntas = Number(row.skor) >= 75;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3.5 text-slate-500">${idx + 1}</td>
+            <td class="p-3.5 font-bold text-slate-800">${row.nama}</td>
+            <td class="p-3.5"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold text-xs">${row.kelas}</span></td>
+            <td class="p-3.5">${row.absen}</td>
+            <td class="p-3.5">${row.soalTuntas || '-'}</td>
+            <td class="p-3.5">${row.progres || '-'}</td>
+            <td class="p-3.5 font-extrabold text-slate-900">${row.skor}</td>
+            <td class="p-3.5">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${tuntas ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+                ${tuntas ? 'Tuntas' : 'Perlu Bimbingan'}
+              </span>
+            </td>
+            <td class="p-3.5 no-print">
+              <button onclick='showDetail(${JSON.stringify(row).replace(/'/g, "&#39;")})' class="text-xs text-indigo-600 hover:underline font-bold">Detail</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function showDetail(row) {
+      const box = document.getElementById('detail-box');
+      document.getElementById('detail-title').textContent = `Detail Pengerjaan: ${row.nama} (${row.kelas} / Absen ${row.absen})`;
+      document.getElementById('detail-body').textContent =
+        `Kelompok: ${row.kelompok || '-'} | Kode Sesi: ${row.sesi || '-'}\n` +
+        `Skor Akhir: ${row.skor}/100 | Soal Tuntas: ${row.soalTuntas || '-'} | Progres: ${row.progres || '-'}\n` +
+        `Waktu Kirim: ${row.waktu || '-'}\n` +
+        `Refleksi Siswa: "${row.refleksi || '-'}"`;
+      box.classList.remove('hidden');
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function exportCsv() {
+      const list = getSubmissions();
+      if (!list.length) return alert('Belum ada data untuk diekspor.');
+      const header = ['No', 'Nama Siswa', 'Kelas', 'Absen', 'Kelompok', 'Sesi', 'Soal Tuntas', 'Progres', 'Skor Akhir', 'Status', 'Refleksi', 'Waktu'];
+      const rows = list.map((r, i) => [
+        i + 1,
+        `"${(r.nama || '').replace(/"/g, '""')}"`,
+        r.kelas,
+        r.absen,
+        `"${(r.kelompok || '').replace(/"/g, '""')}"`,
+        r.sesi || '',
+        r.soalTuntas || '',
+        r.progres || '',
+        r.skor,
+        Number(r.skor) >= 75 ? 'Tuntas' : 'Perlu Bimbingan',
+        `"${(r.refleksi || '').replace(/"/g, '""')}"`,
+        `"${r.waktu || ''}"`
+      ].join(','));
+      const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Rekap_Nilai_LKPD_Aritmatika_Sosial.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    loadConfig();
+  </script>
+</body>
+</html>
