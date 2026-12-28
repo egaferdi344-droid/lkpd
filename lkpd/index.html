@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LKPD Digital Siswa — Aritmetika Sosial (SMP Kelas VII)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .print-clean { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+  <!-- ==================== 1. JUDUL DAN IDENTITAS ==================== -->
+  <section id="view-identity" class="min-h-screen flex items-center justify-center p-4 sm:p-6 fade-in">
+    <div class="w-full max-w-2xl bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 p-6 sm:p-8 text-white">
+        <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur px-3 py-1 rounded-full text-xs font-semibold tracking-wide mb-3">
+          <span>MATEMATIKA SMP KELAS VII</span>
+          <span>•</span>
+          <span>ARITMETIKA SOSIAL</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight">LKPD Digital: Aritmetika Sosial</h1>
+        <p class="text-blue-100 text-sm mt-1.5">Lengkapi identitas diri terlebih dahulu sebelum mulai mengerjakan 5 masalah kontekstual.</p>
+      </div>
+
+      <form id="identity-form" class="p-6 sm:p-8 space-y-5" onsubmit="startLkpd(event)">
+        <div id="session-closed-banner" class="hidden bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-4 text-sm">
+          <strong>Perhatian:</strong> Sesi LKPD pada perangkat ini sedang ditutup oleh Operator/Guru. Hubungi guru untuk membuka sesi.
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama Lengkap Siswa <span class="text-rose-500">*</span></label>
+            <input id="id-nama" type="text" required placeholder="Contoh: Aulia Rahmawati"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Kelas <span class="text-rose-500">*</span></label>
+            <select id="id-kelas" required
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none">
+              <option value="">-- Pilih Kelas --</option>
+              <option value="VII-A">VII-A</option>
+              <option value="VII-B">VII-B</option>
+              <option value="VII-C">VII-C</option>
+              <option value="VII-D">VII-D</option>
+              <option value="VII-E">VII-E</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nomor Absen <span class="text-rose-500">*</span></label>
+            <input id="id-absen" type="number" min="1" max="50" required placeholder="Contoh: 12"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Kelompok Belajar</label>
+            <input id="id-kelompok" type="text" placeholder="Contoh: Kelompok 3"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Kode Sesi / Token</label>
+            <input id="id-sesi" type="text" placeholder="Contoh: ARIT-7A"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm uppercase focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row gap-3 justify-end">
+          <button type="submit" id="btn-start-lkpd"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-6 py-3 rounded-xl shadow-md shadow-indigo-200 transition">
+            <span>Mulai Mengerjakan LKPD</span>
+            <span>→</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== HALAMAN UTAMA LKPD ==================== -->
+  <section id="view-lkpd" class="hidden pb-20 fade-in">
+    <!-- Sticky Header & Progress -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm no-print">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="h-10 w-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-sm">LKPD</div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="disp-nama" class="font-bold text-slate-800 text-sm">Nama Siswa</span>
+              <span id="disp-kelas" class="text-xs font-semibold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-md border border-indigo-200">VII-A</span>
+              <span id="disp-absen" class="text-xs text-slate-500">No. 0</span>
+            </div>
+            <button onclick="backToIdentity()" class="text-xs text-indigo-600 hover:underline font-medium">✎ Ubah Identitas</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div class="text-right">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Progres Soal</div>
+            <div class="flex items-center gap-2">
+              <div class="w-24 sm:w-32 h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <span id="progress-text" class="text-xs font-bold text-slate-700">0/5</span>
+            </div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-1.5 text-center">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Skor</div>
+            <div id="score-display" class="text-lg font-extrabold text-emerald-700 leading-none">0</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 pt-6 space-y-6">
+      <!-- Print Header -->
+      <div class="hidden print:block border-b-2 border-slate-800 pb-4 mb-4">
+        <h1 class="text-xl font-extrabold">LEMBAR KERJA PESERTA DIDIK (LKPD) — ARITMETIKA SOSIAL</h1>
+        <p class="text-sm mt-1">Nama: <strong id="print-nama"></strong> | Kelas: <strong id="print-kelas"></strong> | No. Absen: <strong id="print-absen"></strong> | Kelompok: <strong id="print-kelompok"></strong></p>
+        <p class="text-sm">Skor Akhir: <strong id="print-skor"></strong> / 100</p>
+      </div>
+
+      <!-- 1. JUDUL DAN IDENTITAS (RINGKASAN AKTIF) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm print-clean">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">1. Judul dan Identitas</span>
+          <span id="disp-sekolah" class="text-xs text-slate-500 font-medium">Matematika SMP Kelas VII</span>
+        </div>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-800">Pemecahan Masalah Kontekstual Aritmetika Sosial</h2>
+        <p id="disp-identitas-lengkap" class="text-xs sm:text-sm text-slate-600 mt-1"></p>
+      </div>
+
+      <!-- 2. TUJUAN PEMBELAJARAN / KOMPETENSI -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm print-clean space-y-2">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">2. Tujuan Pembelajaran / Kompetensi</span>
+        <p class="text-sm text-slate-700 leading-relaxed">
+          Melalui penyelidikan masalah kontekstual berjenjang (mudah hingga HOTS), peserta didik mampu:
+        </p>
+        <ul class="list-disc pl-5 text-sm text-slate-700 space-y-1">
+          <li>Mengidentifikasi informasi penting dari transaksi jual-beli, menghitung <strong>harga total</strong>, <strong>sisa uang/kembalian</strong>, serta <strong>pendapatan dan rata-rata</strong>.</li>
+          <li>Menghubungkan harga satuan dan banyak barang pada pembelian berkemasan (seperti kotak/lusin), serta menghitung selisih pendapatan dan biaya bahan.</li>
+          <li>Menganalisis dan membandingkan alternatif pengeluaran/transaksi secara rasional untuk mengambil keputusan yang tepat dalam kehidupan sehari-hari.</li>
+        </ul>
+      </div>
+
+      <!-- 3. PETUNJUK BELAJAR -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm print-clean space-y-2">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">3. Petunjuk Belajar</span>
+        <ul class="list-disc pl-5 text-sm text-slate-700 space-y-1">
+          <li>Baca setiap masalah kontekstual dengan teliti, lalu tandai informasi yang diketahui dan yang ditanyakan.</li>
+          <li>Kerjakan <strong>5 soal kontekstual</strong> secara berurutan dari level <strong>Mudah</strong> sampai <strong>HOTS</strong>.</li>
+          <li>Tuliskan langkah perhitungan singkat pada kolom yang tersedia dan masukkan angka hasil akhir (tanpa titik/koma pada isian angka Rupiah, misal: <code>77000</code>).</li>
+          <li>Periksa kembali satuan (kg, gram, banyak barang) dan pastikan nilai kembalian/selisih masuk akal. Jawaban tersimpan otomatis di browser.</li>
+        </ul>
+      </div>
+
+      <!-- 4. INFORMASI PENDUKUNG / APERSEPSI -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm print-clean space-y-3">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">4. Informasi Pendukung / Apersepsi</span>
+        <p class="text-sm text-slate-700 leading-relaxed">
+          Di kantin sekolah, pasar, atau koperasi, kita sering menghitung total belanja, kembalian, biaya bahan, dan pendapatan. Konsep dasar berikut membantu menyelesaikan masalah sehari-hari:
+        </p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm border border-slate-200 rounded-xl overflow-hidden">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700">
+                <th class="p-2.5 border-b border-slate-200">Konsep</th>
+                <th class="p-2.5 border-b border-slate-200">Rumus / Hubungan</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-700">
+              <tr>
+                <td class="p-2.5 font-semibold">Harga Total</td>
+                <td class="p-2.5">$\text{Harga Total} = \text{Harga Satuan} \times \text{Banyak Barang}$</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-semibold">Kembalian / Sisa Uang</td>
+                <td class="p-2.5">$\text{Kembalian} = \text{Uang Dibayar} - \text{Harga Total}$</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-semibold">Selisih &amp; Rata-Rata</td>
+                <td class="p-2.5">$\text{Selisih} = \text{Pendapatan/Jual} - \text{Biaya}$, dan $\text{Rata-rata} = \frac{\text{Jumlah}}{\text{Banyak Hari}}$</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <strong>Catatan penting:</strong> Jangan mencampur satuan berbeda tanpa menyamakannya terlebih dahulu, hitung berdasarkan harga satuan yang sesuai, dan bandingkan biaya tambahan saat memilih tempat belanja.
+        </p>
+      </div>
+
+      <!-- 5. LANGKAH KERJA DAN TUGAS (5 SOAL KONTEKSTUAL: MUDAH s.d. HOTS) -->
+      <div class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">5. Langkah Kerja dan Tugas</span>
+            <h2 class="text-lg font-extrabold text-slate-800">5 Soal Kontekstual (Level Mudah sampai HOTS)</h2>
+          </div>
+          <button type="button" onclick="checkAllProblems()"
+            class="no-print bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition">
+            ✔ Periksa &amp; Hitung Skor (5 Soal)
+          </button>
+        </div>
+
+        <!-- SOAL 1: MUDAH -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4 print-clean">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold text-xs">Soal 1 • Level Mudah (20 Poin)</span>
+            <div class="flex gap-2 no-print hint-controls">
+              <button type="button" onclick="toggleHint('h1')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-lg font-semibold">💡 Petunjuk</button>
+            </div>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            <strong>Masalah Belanja Buah:</strong> Harga $1\text{ kg}$ jeruk adalah <strong>Rp22.000</strong>. Ayah membeli <strong>$3,5\text{ kg}$</strong> jeruk dan membayar dengan uang <strong>Rp100.000</strong>.
+          </p>
+          <div id="h1" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
+            <strong>Petunjuk:</strong> Kalikan harga per kg dengan $3,5\text{ kg}$ untuk mendapat harga total, lalu kurangkan dari Rp100.000 untuk mencari kembalian.
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-slate-600">Langkah Kerja:</label>
+            <textarea data-step="s1" rows="2" placeholder="Tuliskan langkah perhitungan harga total dan kembalian Ayah..."
+              class="step-input w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm outline-none focus:border-indigo-500"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Total Harga Jeruk (Rp)</label>
+              <input type="number" data-qid="q1" placeholder="Angka saja, misal: 77000"
+                class="ans-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500" />
+              <p id="fb-q1" class="text-xs mt-1 font-semibold"></p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Uang Kembalian Ayah (Rp)</label>
+              <input type="number" data-qid="q1_kembalian" placeholder="Angka saja, misal: 23000"
+                class="ans-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500" />
+              <p id="fb-q1_kembalian" class="text-xs mt-1 font-semibold"></p>
+            </div>
+          </div>
+        </article>
+
+        <!-- SOAL 2: MUDAH - MENENGAH -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4 print-clean">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-cyan-50 text-cyan-700 font-bold text-xs">Soal 2 • Level Mudah–Menengah (20 Poin)</span>
+            <div class="flex gap-2 no-print hint-controls">
+              <button type="button" onclick="toggleHint('h2')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-lg font-semibold">💡 Petunjuk</button>
+            </div>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            <strong>Masalah Uang Saku:</strong> Uang saku Dimas <strong>Rp50.000</strong>. Ia membeli <strong>2 buku tulis</strong> seharga <strong>Rp12.500</strong> per buku dan <strong>1 pulpen</strong> seharga <strong>Rp8.000</strong>.
+          </p>
+          <div id="h2" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
+            <strong>Petunjuk:</strong> Hitung $(2 \times 12.500) + 8.000$ sebagai total belanja, lalu kurangkan dari Rp50.000.
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-slate-600">Langkah Kerja:</label>
+            <textarea data-step="s2" rows="2" placeholder="Tuliskan langkah perhitungan belanja dan sisa uang saku Dimas..."
+              class="step-input w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm outline-none focus:border-indigo-500"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Total Belanja Dimas (Rp)</label>
+              <input type="number" data-qid="q2_total" placeholder="Angka saja, misal: 33000"
+                class="ans-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500" />
+              <p id="fb-q2_total" class="text-xs mt-1 font-semibold"></p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Sisa Uang Saku Dimas (Rp)</label>
+              <input type="number" data-qid="q2" placeholder="Angka saja, misal: 17000"
+                class="ans-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500" />
+              <p id="fb-q2" class="text-xs mt-1 font-semibold"></p>
+            </div>
+          </div>
+        </article>
+
+        <!-- SOAL 3: MENENGAH -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4 print-clean">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs">Soal 3 • Level Menengah (20 Poin)</span>
+            <div class="flex gap-2 no-print hint-controls">
+              <button type="button" onclick="toggleHint('h3')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-lg font-semibold">💡 Petunjuk</button>
+            </div>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            <strong>Masalah Pengadaan Koperasi:</strong> Koperasi sekolah membeli <strong>25 kotak pensil</strong>. Setiap kotak berisi <strong>12 pensil</strong> dengan harga <strong>Rp1.500 per pensil</strong>.
+          </p>
+          <div id="h3" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
+            <strong>Petunjuk:</strong> Cari dulu total banyak pensil ($25 \times 12$), lalu kalikan dengan harga per pensil (Rp1.500).
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-slate-600">Langkah Kerja:</label>
+            <textarea data-step="s3" rows="2" placeholder="Tuliskan banyak seluruh pensil dan perhitungan nilai pembelian koperasi..."
+              class="step-input w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm outline-none focus:border-indigo-500"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Jumlah Seluruh Pensil (buah)</label>
+              <input type="number" data-qid="q3_jml" placeholder="Angka saja, misal: 300"
+                class="ans-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500" />
+              <p id="fb-q3_jml" class="text-xs mt-1 font-semibold"></p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Total Pembelian Koperasi (Rp)</label>
+              <input type="number" data-qid="q3" placeholder="Angka saja, misal: 450000"
+                class="ans-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500" />
+              <p id="fb-q3" class="text-xs mt-1 font-semibold"></p>
+            </div>
+          </div>
+        </article>
+
+        <!-- SOAL 4: MENENGAH - HOTS -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4 print-clean">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-purple-50 text-purple-700 font-bold text-xs">Soal 4 • Level Menengah–HOTS (20 Poin)</span>
+            <div class="flex gap-2 no-print hint-controls">
+              <button type="button" onclick="toggleHint('h4')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-lg font-semibold">💡 Petunjuk</button>
+            </div>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            <strong>Masalah Transaksi &amp; Selisih Bahan Kantin:</strong> Pada jam istirahat, kantin menjual <strong>5 bungkus nasi</strong> (@Rp8.000), <strong>3 botol air mineral</strong> (@Rp4.000), dan <strong>3 gelas es teh</strong> (@Rp3.000). Jika biaya bahan setiap bungkus nasi adalah <strong>Rp5.000</strong>, hitunglah total pendapatan dari seluruh penjualan tersebut serta selisih antara harga jual dan biaya bahan khusus untuk seluruh nasi yang terjual!
+          </p>
+          <div id="h4" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
+            <strong>Petunjuk:</strong> Total penjualan = $(5 \times 8.000) + (3 \times 4.000) + (3 \times 3.000)$. Selisih nasi = $5 \times (8.000 - 5.000)$.
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-slate-600">Langkah Kerja:</label>
+            <textarea data-step="s4" rows="2" placeholder="Tuliskan perhitungan total penjualan dan selisih harga jual dengan biaya bahan nasi..."
+              class="step-input w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm outline-none focus:border-indigo-500"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Total Pendapatan Penjualan (Rp)</label>
+              <input type="number" data-qid="q4_pendapatan" placeholder="Angka saja, misal: 61000"
+                class="ans-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500" />
+              <p id="fb-q4_pendapatan" class="text-xs mt-1 font-semibold"></p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Selisih Jual &amp; Biaya Bahan Nasi (Rp)</label>
+              <input type="number" data-qid="q4" placeholder="Angka saja, misal: 15000"
+                class="ans-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500" />
+              <p id="fb-q4" class="text-xs mt-1 font-semibold"></p>
+            </div>
+          </div>
+        </article>
+
+        <!-- SOAL 5: HOTS -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4 print-clean">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-rose-50 text-rose-700 font-bold text-xs">Soal 5 • Level HOTS (20 Poin)</span>
+            <div class="flex gap-2 no-print hint-controls">
+              <button type="button" onclick="toggleHint('h5')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-lg font-semibold">💡 Petunjuk</button>
+            </div>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            <strong>Masalah Keputusan Belanja &amp; Evaluasi Pendapatan:</strong> Ibu ingin membeli <strong>$5\text{ kg}$ beras</strong>. Di <strong>pasar</strong>, harga beras <strong>Rp13.000/kg</strong> dengan biaya transportasi <strong>Rp5.000</strong>. Di <strong>minimarket</strong>, harga beras <strong>Rp14.500/kg</strong> tanpa biaya transportasi. Sementara itu, pendapatan kantin selama 3 hari berturut-turut adalah <strong>Rp84.000</strong>, <strong>Rp96.000</strong>, dan <strong>Rp90.000</strong>. Berapa selisih biaya pembelian beras antara minimarket dan pasar (jika pasar lebih murah), serta berapa rata-rata pendapatan kantin per hari?
+          </p>
+          <div id="h5" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
+            <strong>Petunjuk:</strong> Biaya pasar = $(13.000 \times 5) + 5.000 = 70.000$; biaya minimarket = $14.500 \times 5 = 72.500$. Rata-rata kantin = $(84.000 + 96.000 + 90.000) \div 3$.
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-slate-600">Langkah Kerja &amp; Alasan Pilihan Rasional:</label>
+            <textarea data-step="s5" rows="2" placeholder="Bandingkan biaya pasar vs minimarket, lalu hitung rata-rata pendapatan 3 hari..."
+              class="step-input w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm outline-none focus:border-indigo-500"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Selisih Biaya (Minimarket − Pasar) (Rp)</label>
+              <input type="number" data-qid="q5_selisih" placeholder="Angka saja, misal: 2500"
+                class="ans-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500" />
+              <p id="fb-q5_selisih" class="text-xs mt-1 font-semibold"></p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Rata-Rata Pendapatan Kantin/Hari (Rp)</label>
+              <input type="number" data-qid="q5" placeholder="Angka saja, misal: 90000"
+                class="ans-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500" />
+              <p id="fb-q5" class="text-xs mt-1 font-semibold"></p>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- 6. PENILAIAN / REFLEKSI -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4 print-clean">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">6. Penilaian / Refleksi</span>
+        <p class="text-xs text-slate-600">
+          Penilaian mencakup ketepatan langkah perhitungan, kebenaran hasil pada 5 masalah kontekstual (skor 0–100, KKTP ≥ 75), serta refleksi proses belajarmu.
+        </p>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Refleksi Diri (Apa yang sudah kamu pahami, bagian tersulit, dan cara mengecek kewajaran hasil?):</label>
+          <textarea id="refleksi-text" rows="3" oninput="saveState()" placeholder="Tuliskan refleksi belajarmu di sini..."
+            class="w-full rounded-xl border border-slate-300 p-3 text-sm outline-none focus:border-indigo-500"></textarea>
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-2 no-print">
+          <button type="button" onclick="exportStudentJson()"
+            class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition">
+            <span>⬇ Unduh File Hasil (.json) untuk Guru</span>
+          </button>
+          <button type="button" onclick="copyReport()"
+            class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition">
+            <span>📋 Salin Laporan Teks</span>
+          </button>
+          <button type="button" onclick="prepareAndPrint()"
+            class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition">
+            <span>🖨 Cetak / Simpan PDF</span>
+          </button>
+        </div>
+        <p id="action-toast" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2"></p>
+      </div>
+    </main>
+  </section>
+
+  <script>
+    const KEY_STORAGE = 'lkpd_aritmatika_siswa_v3';
+    const KEY_CONFIG = 'lkpd_aritmatika_config_v2';
+    const KEY_SUBMISSIONS = 'lkpd_aritmatika_submissions_v2';
+
+    const ANSWERS = {
+      q1: { ans: 77000, label: 'Rp77.000 (3,5 × Rp22.000)' },
+      q1_kembalian: { ans: 23000, label: 'Rp23.000 (Rp100.000 − Rp77.000)' },
+      q2_total: { ans: 33000, label: 'Rp33.000 ((2 × Rp12.500) + Rp8.000)' },
+      q2: { ans: 17000, label: 'Rp17.000 (Rp50.000 − Rp33.000)' },
+      q3_jml: { ans: 300, label: '300 pensil (25 × 12)' },
+      q3: { ans: 450000, label: 'Rp450.000 (300 × Rp1.500)' },
+      q4_pendapatan: { ans: 61000, label: 'Rp61.000 (Rp40.000 + Rp12.000 + Rp9.000)' },
+      q4: { ans: 15000, label: 'Rp15.000 (5 × (Rp8.000 − Rp5.000))' },
+      q5_selisih: { ans: 2500, label: 'Rp2.500 (Rp72.500 − Rp70.000, pasar lebih murah)' },
+      q5: { ans: 90000, label: 'Rp90.000 ((Rp84.000 + Rp96.000 + Rp90.000) / 3)' }
+    };
+
+    const PROBLEM_KEYS = [
+      ['q1', 'q1_kembalian'],
+      ['q2_total', 'q2'],
+      ['q3_jml', 'q3'],
+      ['q4_pendapatan', 'q4'],
+      ['q5_selisih', 'q5']
+    ];
+
+    let state = {
+      identity: { nama: '', kelas: '', absen: '', kelompok: '', sesi: '' },
+      inputs: {},
+      steps: {},
+      checked: {},
+      refleksi: '',
+      started: false
+    };
+
+    function loadConfig() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem(KEY_CONFIG) || '{}');
+        if (cfg.sekolah) {
+          document.getElementById('disp-sekolah').textContent = cfg.sekolah + (cfg.guru ? ' • Guru: ' + cfg.guru : '');
+        }
+        if (cfg.sessionOpen === false) {
+          document.getElementById('session-closed-banner').classList.remove('hidden');
+          document.getElementById('btn-start-lkpd').disabled = true;
+          document.getElementById('btn-start-lkpd').classList.add('opacity-50', 'cursor-not-allowed');
+        }
+        if (cfg.allowHints === false) {
+          document.querySelectorAll('.hint-controls').forEach(el => el.classList.add('hidden'));
+        }
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY_STORAGE));
+        if (saved) state = { ...state, ...saved };
+      } catch (e) {}
+    }
+
+    function saveState() {
+      state.refleksi = document.getElementById('refleksi-text').value;
+      localStorage.setItem(KEY_STORAGE, JSON.stringify(state));
+      syncToLocalOperator();
+      updateScoreAndProgress();
+    }
+
+    function startLkpd(e) {
+      e.preventDefault();
+      state.identity = {
+        nama: document.getElementById('id-nama').value.trim(),
+        kelas: document.getElementById('id-kelas').value,
+        absen: document.getElementById('id-absen').value.trim(),
+        kelompok: document.getElementById('id-kelompok').value.trim() || '-',
+        sesi: document.getElementById('id-sesi').value.trim().toUpperCase() || 'UMUM'
+      };
+      state.started = true;
+      saveState();
+      showLkpdView();
+    }
+
+    function showLkpdView() {
+      document.getElementById('view-identity').classList.add('hidden');
+      document.getElementById('view-lkpd').classList.remove('hidden');
+      document.getElementById('disp-nama').textContent = state.identity.nama;
+      document.getElementById('disp-kelas').textContent = state.identity.kelas;
+      document.getElementById('disp-absen').textContent = 'No. ' + state.identity.absen;
+      document.getElementById('disp-identitas-lengkap').textContent =
+        `Nama: ${state.identity.nama} • Kelas: ${state.identity.kelas} • No. Absen: ${state.identity.absen} • Kelompok: ${state.identity.kelompok} • Sesi: ${state.identity.sesi}`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToIdentity() {
+      state.started = false;
+      saveState();
+      document.getElementById('view-lkpd').classList.add('hidden');
+      document.getElementById('view-identity').classList.remove('hidden');
+    }
+
+    function toggleHint(id) {
+      document.getElementById(id).classList.toggle('hidden');
+    }
+
+    function applyFeedback(inp, qid) {
+      const fb = document.getElementById('fb-' + qid);
+      if (!inp.value) {
+        fb.textContent = '⚠ Belum diisi';
+        fb.className = 'text-xs mt-1 font-semibold text-amber-600';
+        return;
+      }
+      if (Number(inp.value) === ANSWERS[qid].ans) {
+        inp.classList.remove('border-slate-300', 'border-rose-500');
+        inp.classList.add('border-emerald-500', 'bg-emerald-50/40');
+        fb.textContent = '✔ Tepat! ' + ANSWERS[qid].label;
+        fb.className = 'text-xs mt-1 font-semibold text-emerald-700';
+      } else {
+        inp.classList.remove('border-slate-300', 'border-emerald-500');
+        inp.classList.add('border-rose-500', 'bg-rose-50/40');
+        fb.textContent = '✘ Belum tepat, periksa kembali satuan atau langkah hitungmu.';
+        fb.className = 'text-xs mt-1 font-semibold text-rose-600';
+      }
+    }
+
+    function checkAllProblems() {
+      document.querySelectorAll('.ans-input').forEach(inp => {
+        const qid = inp.dataset.qid;
+        state.inputs[qid] = inp.value;
+        state.checked[qid] = true;
+        applyFeedback(inp, qid);
+      });
+      saveState();
+    }
+
+    function computeMetrics() {
+      let solvedProblems = 0;
+      let attemptedProblems = 0;
+
+      PROBLEM_KEYS.forEach(pair => {
+        const hasAttempt = pair.some(k => state.inputs[k] !== undefined && state.inputs[k] !== '');
+        if (hasAttempt) attemptedProblems++;
+        const allCorrect = pair.every(k => Number(state.inputs[k]) === ANSWERS[k].ans);
+        if (allCorrect) solvedProblems++;
+      });
+
+      const score = solvedProblems * 20;
+      return {
+        solvedProblems,
+        attemptedProblems,
+        totalProblems: 5,
+        score
+      };
+    }
+
+    function updateScoreAndProgress() {
+      const m = computeMetrics();
+      const pct = Math.round((m.attemptedProblems / m.totalProblems) * 100);
+      document.getElementById('progress-bar').style.width = pct + '%';
+      document.getElementById('progress-text').textContent = `${m.attemptedProblems}/${m.totalProblems}`;
+      document.getElementById('score-display').textContent = m.score;
+    }
+
+    function buildSubmissionPayload() {
+      const m = computeMetrics();
+      return {
+        id: `${state.identity.kelas}-${state.identity.absen}-${state.identity.nama}`.toLowerCase().replace(/\s+/g, '_'),
+        nama: state.identity.nama,
+        kelas: state.identity.kelas,
+        absen: Number(state.identity.absen),
+        kelompok: state.identity.kelompok,
+        sesi: state.identity.sesi,
+        skor: m.score,
+        soalTuntas: `${m.solvedProblems}/5`,
+        progres: `${m.attemptedProblems}/5`,
+        refleksi: state.refleksi || '-',
+        waktu: new Date().toLocaleString('id-ID'),
+        detailInputs: state.inputs,
+        detailSteps: state.steps
+      };
+    }
+
+    function syncToLocalOperator() {
+      if (!state.identity.nama) return;
+      try {
+        const list = JSON.parse(localStorage.getItem(KEY_SUBMISSIONS) || '[]');
+        const payload = buildSubmissionPayload();
+        const idx = list.findIndex(x => x.id === payload.id);
+        if (idx >= 0) list[idx] = payload;
+        else list.push(payload);
+        localStorage.setItem(KEY_SUBMISSIONS, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('action-toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 4500);
+    }
+
+    function exportStudentJson() {
+      checkAllProblems();
+      const payload = buildSubmissionPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Hasil_LKPD_${payload.kelas}_Absen${payload.absen}_${payload.nama.replace(/\s+/g, '_')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File hasil (.json) berhasil diunduh! Kirimkan file ini kepada guru.');
+    }
+
+    function copyReport() {
+      checkAllProblems();
+      const p = buildSubmissionPayload();
+      const text = [
+        `HASIL LKPD ARITMETIKA SOSIAL (SMP VII)`,
+        `Nama: ${p.nama} | Kelas: ${p.kelas} | No. Absen: ${p.absen}`,
+        `Kelompok: ${p.kelompok} | Sesi: ${p.sesi}`,
+        `Skor Akhir: ${p.skor}/100 (Soal Tuntas: ${p.soalTuntas})`,
+        `Refleksi: ${p.refleksi}`,
+        `Waktu: ${p.waktu}`
+      ].join('\n');
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Laporan ringkas berhasil disalin ke clipboard!');
+      });
+    }
+
+    function prepareAndPrint() {
+      checkAllProblems();
+      const p = buildSubmissionPayload();
+      document.getElementById('print-nama').textContent = p.nama;
+      document.getElementById('print-kelas').textContent = p.kelas;
+      document.getElementById('print-absen').textContent = p.absen;
+      document.getElementById('print-kelompok').textContent = p.kelompok;
+      document.getElementById('print-skor').textContent = p.skor;
+      window.print();
+    }
+
+    // Init
+    loadConfig();
+    loadState();
+    document.getElementById('id-nama').value = state.identity.nama || '';
+    document.getElementById('id-kelas').value = state.identity.kelas || '';
+    document.getElementById('id-absen').value = state.identity.absen || '';
+    document.getElementById('id-kelompok').value = state.identity.kelompok === '-' ? '' : (state.identity.kelompok || '');
+    document.getElementById('id-sesi').value = state.identity.sesi || '';
+    document.getElementById('refleksi-text').value = state.refleksi || '';
+
+    document.querySelectorAll('.ans-input').forEach(inp => {
+      const qid = inp.dataset.qid;
+      if (state.inputs[qid] !== undefined) inp.value = state.inputs[qid];
+      if (state.checked[qid]) applyFeedback(inp, qid);
+      inp.addEventListener('input', () => {
+        state.inputs[qid] = inp.value;
+        saveState();
+      });
+    });
+
+    document.querySelectorAll('.step-input').forEach(ta => {
+      const sid = ta.dataset.step;
+      if (state.steps[sid] !== undefined) ta.value = state.steps[sid];
+      ta.addEventListener('input', () => {
+        state.steps[sid] = ta.value;
+        saveState();
+      });
+    });
+
+    updateScoreAndProgress();
+    if (state.started && state.identity.nama) showLkpdView();
+  </script>
+</body>
+</html>
